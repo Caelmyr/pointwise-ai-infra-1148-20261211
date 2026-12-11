@@ -1,0 +1,113 @@
+{
+  "trial": "clear",
+  "pairs": [
+    {
+      "pair": "left-0",
+      "head": "left",
+      "sheet_a": "left-0-a",
+      "sheet_b": "left-0-b",
+      "new_side": "b",
+      "passes_a": false,
+      "passes_b": true
+    },
+    {
+      "pair": "left-1",
+      "head": "left",
+      "sheet_a": "left-1-a",
+      "sheet_b": "left-1-b",
+      "new_side": "a",
+      "passes_a": true,
+      "passes_b": false
+    },
+    {
+      "pair": "left-2",
+      "head": "left",
+      "sheet_a": "left-2-a",
+      "sheet_b": "left-2-b",
+      "new_side": "b",
+      "passes_a": false,
+      "passes_b": true
+    },
+    {
+      "pair": "left-3",
+      "head": "left",
+      "sheet_a": "left-3-a",
+      "sheet_b": "left-3-b",
+      "new_side": "a",
+      "passes_a": true,
+      "passes_b": false
+    },
+    {
+      "pair": "left-4",
+      "head": "left",
+      "sheet_a": "left-4-a",
+      "sheet_b": "left-4-b",
+      "new_side": "b",
+      "passes_a": true,
+      "passes_b": true
+    },
+    {
+      "pair": "left-5",
+      "head": "left",
+      "sheet_a": "left-5-a",
+      "sheet_b": "left-5-b",
+      "new_side": "a",
+      "passes_a": false,
+      "passes_b": false
+    },
+    {
+      "pair": "right-0",
+      "head": "right",
+      "sheet_a": "right-0-a",
+      "sheet_b": "right-0-b",
+      "new_side": "b",
+      "passes_a": false,
+      "passes_b": true
+    },
+    {
+      "pair": "right-1",
+      "head": "right",
+      "sheet_a": "right-1-a",
+      "sheet_b": "right-1-b",
+      "new_side": "a",
+      "passes_a": true,
+      "passes_b": false
+    },
+    {
+      "pair": "right-2",
+      "head": "right",
+      "sheet_a": "right-2-a",
+      "sheet_b": "right-2-b",
+      "new_side": "b",
+      "passes_a": false,
+      "passes_b": true
+    },
+    {
+      "pair": "right-3",
+      "head": "right",
+      "sheet_a": "right-3-a",
+      "sheet_b": "right-3-b",
+      "new_side": "a",
+      "passes_a": true,
+      "passes_b": false
+    },
+    {
+      "pair": "right-4",
+      "head": "right",
+      "sheet_a": "right-4-a",
+      "sheet_b": "right-4-b",
+      "new_side": "b",
+      "passes_a": true,
+      "passes_b": true
+    },
+    {
+      "pair": "right-5",
+      "head": "right",
+      "sheet_a": "right-5-a",
+      "sheet_b": "right-5-b",
+      "new_side": "a",
+      "passes_a": false,
+      "passes_b": false
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "23371:23371"
+    volumes:
+      - press-room:/data
+volumes:
+  press-room:
