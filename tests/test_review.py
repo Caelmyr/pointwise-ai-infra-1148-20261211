@@ -2,7 +2,7 @@ from fractions import Fraction
 import unittest
 
 from proofpress import review as review
-from proofpress.review.gate import read_decision
+from proofpress.review.gate import METHOD, exact_tail, read_decision
 from proofpress.scenarios import observations
 from proofpress import trial as trial
 
@@ -35,6 +35,8 @@ class TestReview(unittest.TestCase):
         self.assertEqual(empty['cause'], 'not-enough-pairs')
         self.assertIsNone(empty['estimate'])
         self.assertIsNone(empty['counts']['rate_shift'])
+        self.assertIsNone(empty['exact_test']['tail_probability'])
+        self.assertFalse(empty['exact_test']['passes_alpha'])
         self.assertFalse(review.accepts(report, 'right'))
         self.assertTrue(review.accepts(report, 'left'))
 
@@ -70,10 +72,12 @@ class TestReview(unittest.TestCase):
         self.assertEqual(result['availability']['right'], 'available')
 
     def test_invalid_estimate_preserves_error_class(self):
-        record = {'qualified': True, 'cause': 'clear', 'method': 'example', 'estimate': '0/0'}
+        record = {'qualified': True, 'cause': 'clear', 'method': METHOD, 'estimate': '0/0'}
         with self.assertRaises(trial.Bad):
             read_decision(record)
-        self.assertEqual(read_decision({**record, 'estimate': '1/16'}).value, Fraction(1, 16))
+        decision = read_decision({**record, 'estimate': '1/16'})
+        self.assertEqual(decision.value, Fraction(1, 16))
+        self.assertEqual(decision.method, METHOD)
 
     def test_mount_certificate_binds_named_evidence(self):
         report = review.inspect('trial', self.pairs('trial', 6))

@@ -1,6 +1,7 @@
-"""Commissioning evidence from the existing shop's aggregate comparison."""
+"""Commissioning evidence from the one-sided paired randomization test."""
 from dataclasses import dataclass
 from fractions import Fraction
+from math import comb
 
 from proofpress import trial as trial
 
@@ -8,8 +9,8 @@ from .table import reduction
 
 
 MIN_PAIRS = 6
-MARGIN_LIMIT = 4
 ALPHA = Fraction(1, 16)
+METHOD = 'one-sided-paired-sign-test'
 
 
 @dataclass(frozen=True)
@@ -24,22 +25,83 @@ class Decision:
                 'method': self.method}
 
 
+def exact_tail(new_only, old_only):
+    """One-sided sign-test tail under the fair within-pair draw.
+
+    Only discordant pairs can move the signed net gain; each one is an
+    independent fair draw.  Ties are retained in the archived evidence but
+    carry no information about the treatment direction.  The tail is counted
+    with binomial coefficients, so a full 64-pair head never enumerates the
+    2**64 redraw outcomes.
+    """
+    discordant = new_only + old_only
+    favorable = sum(comb(discordant, k) for k in range(new_only, discordant + 1))
+    return Fraction(favorable, 1 << discordant)
+
+
+def exact_report(table, decision):
+    """Readable accounting of the paired attribution and exact probability."""
+    new_only, old_only = table.new_only, table.old_only
+    discordant = table.discordant
+    favorable = sum(comb(discordant, k) for k in range(new_only, discordant + 1)) if discordant else 0
+    return {
+        'method': METHOD,
+        'pairs': table.support,
+        'discordant_pairs': discordant,
+        'tied_pairs': table.both + table.neither,
+        'new_favored': new_only,
+        'old_favored': old_only,
+        'observed_net_gain': table.signed,
+        'favorable_draws': favorable,
+        'possible_draws': 1 << discordant,
+        'tail_probability': str(decision.value) if decision.value is not None else None,
+        'alpha': str(ALPHA),
+        'passes_alpha': bool(decision.value is not None and decision.value <= ALPHA),
+    }
+
+
 def judge(table):
     view = table.margins()
-    difference = view['new_passes'] - view['old_passes']
     if view['pairs'] < MIN_PAIRS:
-        return Decision(False, 'not-enough-pairs', None, 'pooled')
-    approved = difference >= MARGIN_LIMIT
-    return Decision(approved, 'clear' if approved else 'insufficient-margin', Fraction(difference, view['pairs']), 'pooled')
+        return Decision(False, 'not-enough-pairs', None, METHOD)
+    probability = exact_tail(table.new_only, table.old_only)
+    approved = probability <= ALPHA
+    return Decision(approved, 'clear' if approved else 'tail-above-alpha', probability, METHOD)
+
+
+def pair_attribution(pairs, head):
+    """Per-pair readable attribution kept in the original archived pairing."""
+    rows = []
+    for pair in pairs:
+        if pair.head != head:
+            continue
+        new, old = pair.results()
+        bucket = 'both' if new and old else 'new_only' if new else 'old_only' if old else 'neither'
+        rows.append({
+            'pair': pair.key,
+            'new_side': pair.new_side,
+            'new_strip': pair.sheet_a if pair.new_side == 'a' else pair.sheet_b,
+            'old_strip': pair.sheet_b if pair.new_side == 'a' else pair.sheet_a,
+            'new_pass': new,
+            'old_pass': old,
+            'bucket': bucket,
+            'signed_difference': int(new) - int(old),
+        })
+    return rows
 
 
 def inspect(name, pairs):
     cells = reduction(pairs)
     measures = trial.allocations(pairs)
-    heads = {head: {'counts': table.visit(), 'assignment': measures[head], **judge(table).view()}
-             for head, table in cells.items()}
+    heads = {}
+    for head, table in cells.items():
+        decision = judge(table)
+        heads[head] = {'counts': table.visit(), 'assignment': measures[head],
+                       'attribution': pair_attribution(pairs, head),
+                       'exact_test': exact_report(table, decision), **decision.view()}
     return {'trial': name, 'heads': heads, 'eligible': [head for head in trial.HEADS if heads[head]['qualified']],
-            'controls': {'minimum_pairs': MIN_PAIRS, 'assignment': 'randomized-within-pair', 'alpha': str(ALPHA)},
+            'controls': {'minimum_pairs': MIN_PAIRS, 'assignment': 'randomized-within-pair',
+                         'alpha': str(ALPHA), 'method': METHOD},
             'source_digest': trial.archive(name, pairs)['source_digest']}
 
 

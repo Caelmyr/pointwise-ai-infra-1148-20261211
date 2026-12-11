@@ -19,11 +19,14 @@ class Scan:
 
 
 def observed_face(order, latest):
-    return order.opening
+    """The inspection bench reads the physical face currently on the order."""
+    return latest
 
 
 def fits(expected, observed):
-    return len(expected) == len(observed)
+    """The physical word must reproduce every expected hole position, not
+    merely the same number of holes."""
+    return sorted(expected) == sorted(observed)
 
 
 def inspect(order, scan, latest):

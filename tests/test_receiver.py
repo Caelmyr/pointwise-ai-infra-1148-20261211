@@ -27,6 +27,31 @@ class TestReceiver(unittest.TestCase):
         self.assertEqual(read['cause'], 'register-absent')
         self.assertEqual(read['physical_holes'], [1, 2])
 
+    def test_right_count_wrong_positions_is_held(self):
+        # 50535431070c carries the register hole and two holes overall, but the
+        # margin hole sits at physical 2 instead of 1 for margin-left.
+        scan = receiver.Scan.submit({'order': 'work', 'attempt': 'scan', 'word': '50535431070c'})
+        read = receiver.seal(self.order, scan, self.front)
+        self.assertEqual(read['status'], 'held')
+        self.assertEqual(read['cause'], 'layout-mismatch')
+        self.assertEqual(read['physical_holes'], [2, 3])
+        self.assertEqual(read['logical_holes'], [2, 3])
+
+    def test_inspection_uses_the_recorded_face_not_the_opening_face(self):
+        turned = carrier.transfer(self.front, 0)
+        # A turned margin-left blank expects physical holes 3 and 5; the scan
+        # is mapped back to the front-layout logical holes 1 and 3.
+        scan = receiver.Scan.submit({'order': 'work', 'attempt': 'back', 'word': '505354310728'})
+        read = receiver.seal(self.order, scan, turned)
+        self.assertEqual(read['status'], 'accepted')
+        self.assertEqual(read['cause'], 'clear')
+        self.assertEqual(read['face'], turned.doc())
+        self.assertEqual(read['physical_holes'], [3, 5])
+        self.assertEqual(read['logical_holes'], [1, 3])
+        # The same physical word on a front face is a layout mismatch.
+        front_read = receiver.seal(self.order, scan, self.front)
+        self.assertEqual(front_read['cause'], 'layout-mismatch')
+
     def test_mismatched_order_cannot_be_inspected(self):
         scan = receiver.Scan.submit({'order': 'other', 'attempt': 'first', 'word': self.receipt['word']})
         with self.assertRaisesRegex(trial.Bad, 'different order'):
